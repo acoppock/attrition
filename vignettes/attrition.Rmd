@@ -20,20 +20,16 @@ has_suggests <-
   utils::packageVersion("vayr") >= "1.1.0"
 ```
 
-```{r setup, message = FALSE, eval = has_suggests}
+```{r setup, message = FALSE}
 library(attrition)
 library(ggplot2)
 library(dplyr)
 library(purrr)
-library(vayr)
-library(estimatr)
 ```
 
-```{r, include = FALSE, eval = !has_suggests}
-library(attrition)
-library(ggplot2)
-library(dplyr)
-library(purrr)
+```{r, message = FALSE, eval = has_suggests}
+library(vayr)
+library(estimatr)
 ```
 
 This vignette works through a two-wave survey experiment in which 536 of 1,980 subjects did not report an outcome. The example is the replication study from Coppock, Gerber, Green, and Kern (2017, hereafter CGGK), which ships with the package as `levendusky_replication`.
