@@ -79,7 +79,7 @@ summary.attrition_trim <- function(object, ...) {
   cat("Estimand: the average treatment effect among always-reporters\n\n")
 
   if (is.na(object["estimate_lower"])) {
-    cat("  No bounds: monotonicity is violated in the direction assumed.\n\n")
+    cat("  No bounds: the response rates run against the direction assumed.\n\n")
   } else {
     report_bounds(object)
     cat("\n")

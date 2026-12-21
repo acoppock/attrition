@@ -53,39 +53,23 @@ An object of class \code{"attrition_sensitivity"}: a list with three
   frame of bounds and confidence intervals at each value of \code{delta}; and
   \code{delta_star}, a single number giving delta*, or \code{NA} when no
   delta* exists, which happens when the confidence interval already contains
-  zero at delta = 0. Printing reports delta*;
+  zero at delta = 0 and when it excludes zero throughout. Printing reports
+  delta*;
   \code{\link[=tidy.attrition_sensitivity]{tidy()}} returns \code{sims_df}.
 }
 \description{
 Searches over \code{delta}, the sensitivity parameter of
-\code{\link{estimator_ds_sens}}, for delta*: the smallest value at which the
-confidence interval starts to include zero. A delta* near zero means the
+\code{\link{estimator_ds_sens}}, for delta*: the first value on the grid at
+which the confidence interval includes zero, having excluded it at
+\code{delta = 0}. A delta* near zero means the
 finding rests on assuming away nearly all of the missingness; a delta* near
 one means it survives almost any amount. Returns the search, a plot of it, and
 delta* itself, which is \code{NA} when the interval already includes zero
-under ignorability.
+under ignorability. The intervals are pointwise in \code{delta}.
 }
 \examples{
-set.seed(343)
-N <- 1000
-Y_0 <- sample(1:5, N, replace = TRUE, prob = c(0.1, 0.3, 0.3, 0.2, 0.1))
-Y_1 <- sample(1:5, N, replace = TRUE, prob = c(0.1, 0.1, 0.4, 0.3, 0.1))
-Z <- rbinom(N, 1, 0.5)
-Y_star <- Z * Y_1 + (1 - Z) * Y_0
-R1 <- rbinom(N, 1, prob = 0.7 + 0.1 * Z)
-Y <- Y_star
-Y[R1 == 0] <- NA
-
-# Follow up intensively with a random half of the initial non-responders
-Attempt <- rep(0, N)
-Attempt[R1 == 0] <- rbinom(sum(R1 == 0), 1, 0.5)
-R2 <- rep(0, N)
-R2[Attempt == 1] <- rbinom(sum(Attempt == 1), 1, 0.9)
-Y[Attempt == 1 & R2 == 1] <- Y_star[Attempt == 1 & R2 == 1]
-df <- data.frame(Y, Z, R1, Attempt, R2)
-
-sens <- sensitivity_ds(Y, Z, R1, Attempt, R2, minY = 1, maxY = 5,
-                       sims = 20, data = df)
+sens <- sensitivity_ds(Y, Z, R1, Attempt, R2, minY = 0, maxY = 6,
+                       sims = 20, data = simulated_double_sampling)
 sens
 sens$sensitivity_plot
 sens$delta_star

@@ -64,6 +64,13 @@ with the mean and variance observed among the follow-up respondents. At
 \code{delta = 1} the estimator reproduces \code{\link{estimator_ds}}, and at
 \code{delta = 0} it returns a point estimate.
 }
+\details{
+The standard errors correct footnote 13 of Coppock, Gerber, Green, and Kern
+(2017), which treats the outcomes filled in for the ignorable nonrespondents as
+if they had been observed. The mean among follow-up respondents is estimated
+from those respondents only, and the standard errors here reflect that. The two
+versions agree at \code{delta = 1}.
+}
 \examples{
 set.seed(343)
 N <- 1000

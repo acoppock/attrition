@@ -17,17 +17,18 @@ manski_cis <- function(n1_t, n1_c,
     gen_mean(y1m_c, p1_c, delta = 1, lower_bound = FALSE, minY = minY, maxY = maxY)
 
   upper_bound_var_est <-
-    gen_var(y1m_t, s1_t, p1_t, delta = 1, lower_bound = FALSE, minY = minY, maxY = maxY)/n1_t +
-    gen_var(y1m_c, s1_c, p1_c, delta = 1, lower_bound = TRUE, minY = minY, maxY = maxY)/n1_c
+    gen_mean_var(y1m_t, s1_t, p1_t, delta = 1, lower_bound = FALSE, minY = minY, maxY = maxY)/n1_t +
+    gen_mean_var(y1m_c, s1_c, p1_c, delta = 1, lower_bound = TRUE, minY = minY, maxY = maxY)/n1_c
   lower_bound_var_est <-
-    gen_var(y1m_t, s1_t, p1_t, delta = 1, lower_bound = TRUE, minY = minY, maxY = maxY)/n1_t +
-    gen_var(y1m_c, s1_c, p1_c, delta = 1, lower_bound = FALSE, minY = minY, maxY = maxY)/n1_c
+    gen_mean_var(y1m_t, s1_t, p1_t, delta = 1, lower_bound = TRUE, minY = minY, maxY = maxY)/n1_t +
+    gen_mean_var(y1m_c, s1_c, p1_c, delta = 1, lower_bound = FALSE, minY = minY, maxY = maxY)/n1_c
 
   im_interval(lower_bound_est, upper_bound_est, lower_bound_var_est, upper_bound_var_est, alpha)
 }
 
 # Double-sampling bounds with the analytic variance of Coppock, Gerber, Green,
-# and Kern (2017) and a joint Imbens-Manski interval. `m` is the list
+# and Kern (2017), footnote 13 corrected as described at gen_mean_var(), and a
+# joint Imbens-Manski interval. `m` is the list
 # ds_moments() returns. delta is the share of the follow-up nonrespondents given
 # worst-case treatment: at delta = 1 this is estimator_ds(), and at anything
 # less it is estimator_ds_sens().
@@ -40,10 +41,10 @@ ds_manski_cis_2s <- function(m, minY, maxY, alpha, delta) {
   y2m_c_L <- gen_mean(ctl$y2m, ctl$p2, delta, lower_bound = TRUE, minY, maxY)
   y2m_c_U <- gen_mean(ctl$y2m, ctl$p2, delta, lower_bound = FALSE, minY, maxY)
 
-  s2_t_L <- gen_var(t$y2m, t$s2, t$p2, delta, lower_bound = TRUE, minY, maxY)^0.5
-  s2_t_U <- gen_var(t$y2m, t$s2, t$p2, delta, lower_bound = FALSE, minY, maxY)^0.5
-  s2_c_L <- gen_var(ctl$y2m, ctl$s2, ctl$p2, delta, lower_bound = TRUE, minY, maxY)^0.5
-  s2_c_U <- gen_var(ctl$y2m, ctl$s2, ctl$p2, delta, lower_bound = FALSE, minY, maxY)^0.5
+  s2_t_L <- gen_mean_var(t$y2m, t$s2, t$p2, delta, lower_bound = TRUE, minY, maxY)^0.5
+  s2_t_U <- gen_mean_var(t$y2m, t$s2, t$p2, delta, lower_bound = FALSE, minY, maxY)^0.5
+  s2_c_L <- gen_mean_var(ctl$y2m, ctl$s2, ctl$p2, delta, lower_bound = TRUE, minY, maxY)^0.5
+  s2_c_U <- gen_mean_var(ctl$y2m, ctl$s2, ctl$p2, delta, lower_bound = FALSE, minY, maxY)^0.5
 
   bounds <- construct_manski_bounds(t$p1, t$y1m,
                                     ctl$p1, ctl$y1m,

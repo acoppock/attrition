@@ -94,18 +94,44 @@ test_that("estimator_ds with poststratification produces stable results on synth
 
 # ── Helper function unit tests ───────────────────────────────────────────────
 
-test_that("gen_var at delta = 1 is the two-point mixture variance", {
+test_that("gen_mean_var at delta = 1 is the two-point mixture variance", {
   # Observed share p with sd s and mean y_m, unobserved share 1 - p at the
   # extreme value: p s^2 + p (1 - p) (y_m - const)^2
-  gv <- attrition:::gen_var(5, 2, 0.5, delta = 1, lower_bound = TRUE, minY = 0, maxY = 5)
-  expect_equal(gv, 0.5 * 4 + 0.5 * 0.5 * 25)
+  v <- attrition:::gen_mean_var(5, 2, 0.5, delta = 1, lower_bound = TRUE, minY = 0, maxY = 5)
+  expect_equal(v, 0.5 * 4 + 0.5 * 0.5 * 25)
 })
 
-test_that("gen_var at delta = 0 is the observed variance alone", {
-  # With every nonrespondent drawn from the observed distribution, nothing is
-  # imputed at the extreme and only the observed variance remains
-  gv0 <- attrition:::gen_var(3, 1, 0.8, delta = 0, lower_bound = TRUE, minY = 0, maxY = 5)
-  expect_equal(gv0, 1)
+test_that("gen_mean_var at delta = 0 is the variance of a mean of the respondents", {
+  # 100 units, 25 respondents: s^2/25, not s^2/100
+  v <- attrition:::gen_mean_var(2, 3, 0.25, delta = 0, lower_bound = TRUE, minY = 0, maxY = 6)
+  expect_equal(v/100, 9/25)
+})
+
+test_that("gen_mean_var matches the simulated variance of gen_mean at every delta", {
+  set.seed(343)
+  n <- 400
+  p <- 0.4
+  draws <- replicate(20000, {
+    k <- rbinom(1, n, p)
+    c(k/n, mean(rbinom(k, 6, 0.3)))
+  })
+  for (delta in c(0, 0.25, 0.5, 0.75, 1)) {
+    for (lower in c(TRUE, FALSE)) {
+      est <- attrition:::gen_mean(draws[2, ], draws[1, ], delta, lower, minY = 0, maxY = 6)
+      v <- attrition:::gen_mean_var(1.8, sqrt(6*0.3*0.7), p, delta, lower, minY = 0, maxY = 6)
+      expect_equal(var(est)*n, v, tolerance = 0.04)
+    }
+  }
+})
+
+test_that("delta* needs an interval that excludes zero first and includes it later", {
+  grid <- function(low, high) data.frame(conf.low = low, conf.high = high, delta = c(0, 0.5, 1))
+  star <- attrition:::find_delta_star
+  expect_equal(star(grid(c(1, -1, -2), c(3, 3, 3))), 0.5)
+  expect_equal(star(grid(c(-3, -3, -3), c(-1, -1, 1))), 1)
+  expect_true(is.na(star(grid(c(-1, 1, 1), c(3, 3, 3)))))
+  expect_true(is.na(star(grid(c(1, 1, 1), c(3, 3, 3)))))
+  expect_true(is.na(star(grid(c(1, NA, -1), c(3, NA, 3)))))
 })
 
 test_that("gen_mean lower bound <= upper bound", {
@@ -503,12 +529,12 @@ test_that("estimator_ds_sens(delta=1) exactly matches estimator_ds (paper data)"
 test_that("estimator_ds_sens delta=0.5 (paper data)", {
   out <- estimator_ds_sens(Y = Y_polarization_w2, Z = Z, R1 = R1, Attempt = Attempt, R2 = R2,
                            delta = 0.5, minY = 0, maxY = 6, data = levendusky_replication)
-  expect_equal(unname(out["conf.low"]), -0.263141039257175,  tolerance = 1e-10)
-  expect_equal(unname(out["conf.high"]),  0.527330963282511,  tolerance = 1e-10)
+  expect_equal(unname(out["conf.low"]), -0.251237367107639,  tolerance = 1e-10)
+  expect_equal(unname(out["conf.high"]),  0.521257073840899,  tolerance = 1e-10)
   expect_equal(unname(out["estimate_lower"]), -0.0916157282335379,  tolerance = 1e-10)
   expect_equal(unname(out["estimate_upper"]),  0.365164824275198,   tolerance = 1e-10)
-  expect_equal(unname(out["std.error_lower"]),  0.1042799840077,  tolerance = 1e-10)
-  expect_equal(unname(out["std.error_upper"]),  0.0985900114761642, tolerance = 1e-10)
+  expect_equal(unname(out["std.error_lower"]),  0.097043065874463,  tolerance = 1e-10)
+  expect_equal(unname(out["std.error_upper"]),  0.0948973495319446, tolerance = 1e-10)
 })
 
 # ── Additional synthetic data tests ─────────────────────────────────────────
@@ -543,12 +569,12 @@ test_that("estimator_ds_sens delta=0.5 produces stable results on synthetic data
   df  <- make_synthetic()
   out <- estimator_ds_sens(Y, Z, R1, Attempt, R2, minY = 1, maxY = 5, delta = 0.5,
                            data = df)
-  expect_equal(unname(out["conf.low"]),  0.0288421426106519, tolerance = 1e-10)
-  expect_equal(unname(out["conf.high"]),  0.514219908745877, tolerance = 1e-10)
+  expect_equal(unname(out["conf.low"]),  0.0296047409842018, tolerance = 1e-10)
+  expect_equal(unname(out["conf.high"]),  0.513491894875745, tolerance = 1e-10)
   expect_equal(unname(out["estimate_lower"]),   0.164445203836863, tolerance = 1e-10)
   expect_equal(unname(out["estimate_upper"]),   0.379394808689304, tolerance = 1e-10)
-  expect_equal(unname(out["std.error_lower"]),   0.082435669263969, tolerance = 1e-10)
-  expect_equal(unname(out["std.error_upper"]),   0.0819627319342319, tolerance = 1e-10)
+  expect_equal(unname(out["std.error_lower"]),   0.081972397130157, tolerance = 1e-10)
+  expect_equal(unname(out["std.error_upper"]),   0.0815204825786082, tolerance = 1e-10)
 })
 
 # ── Property tests ───────────────────────────────────────────────────────────
@@ -1436,7 +1462,8 @@ test_that("a sensitivity analysis prints delta* rather than drawing the plot, an
   out <- capture.output(ret <- print(sens))
   expect_identical(ret, sens)
   expect_true(any(grepl("Y_polarization_w2", out)))
-  expect_true(any(grepl("delta\\* = ", out)))
+  expect_true(is.na(sens$delta_star))
+  expect_true(any(grepl("already contains zero at delta = 0", gsub("\\s+", " ", paste(out, collapse = " ")))))
   expect_true(any(grepl("90%", out)))
   expect_true(any(grepl("21 values of delta", out)))
 
@@ -1488,4 +1515,41 @@ test_that("fractional tails respect ties, replication and complete response", {
   d <- data.frame(Y = c(0, 1, 0, 1), Z = c(0, 0, 1, 1), R = 1)
   fit <- estimator_trim(Y, Z, R = R, se = "none", monotonicity = "none", data = d)
   expect_equal(unname(fit[1:2]), c(0, 0))
+})
+
+test_that("a sensitivity analysis with a delta* prints it", {
+  out <- capture.output(print(sensitivity_ds(Y, Z, R1, Attempt, R2, minY = 1, maxY = 5,
+                                             sims = 50, data = make_synthetic())))
+  expect_true(any(grepl("delta\\* = ", out)))
+})
+
+test_that("the published sensitivity result does not survive the corrected variance", {
+  # 0.0984 is a first-order value; a two-phase bootstrap of these data gives 0.0989
+  fit <- estimator_ds_sens(Y = Y_polarization_w2, Z = Z, R1 = R1, Attempt = Attempt, R2 = R2,
+                           delta = 0, alpha = 0.10, minY = 0, maxY = 6, data = levendusky_replication)
+  expect_equal(unname(fit["estimate_lower"]), 0.158514, tolerance = 1e-5)
+  expect_equal(unname(fit["std.error_lower"]), 0.0984445, tolerance = 1e-5)
+  expect_lt(unname(fit["conf.low"]), 0)
+})
+
+test_that("the simulated example has an interior delta* at both conventional levels", {
+  delta_star <- function(alpha) {
+    sensitivity_ds(Y, Z, R1, Attempt, R2, minY = 0, maxY = 6, alpha = alpha,
+                   data = simulated_double_sampling)$delta_star
+  }
+  expect_equal(delta_star(0.10), 63 / 99)
+  expect_equal(delta_star(0.05), 58 / 99)
+})
+
+test_that("print() gives the reason there is no delta*", {
+  printed <- function(conf.low, conf.high) {
+    x <- structure(
+      list(sims_df = data.frame(delta = c(0, 0.5, 1), conf.low, conf.high), delta_star = NA_real_),
+      class = "attrition_sensitivity"
+    )
+    gsub("\\s+", " ", paste(capture.output(print(x)), collapse = " "))
+  }
+  expect_match(printed(c(-1, -1, -1), c(1, 1, 1)), "already contains zero at delta = 0")
+  expect_match(printed(c(1, 1, 1), c(2, 2, 2)), "excludes zero at every value")
+  expect_match(printed(c(1, NA, 1), c(2, NA, 2)), "could not be computed")
 })

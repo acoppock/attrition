@@ -65,6 +65,21 @@ resolve_ds_columns <- function(R1_expr, Attempt_expr, R2_expr, data, env) {
        R2 = resolve_column(eval(R2_expr, data, env), data))
 }
 
+# Whether the confidence interval contains zero at each value of delta.
+covers_zero <- function(sims_df) {
+  sims_df$conf.low <= 0 & sims_df$conf.high >= 0
+}
+
+# delta*: the first delta on the grid at which the interval contains zero, given
+# that it excludes zero at delta = 0. NA when it contains zero from the start,
+# when it never does, and when a missing interval leaves the first one unknown.
+find_delta_star <- function(sims_df) {
+  inside <- covers_zero(sims_df)
+  first <- match(TRUE, inside)
+  if (is.na(first) || first == 1L || anyNA(inside[seq_len(first)])) return(NA_real_)
+  sims_df$delta[first]
+}
+
 # Flag the first element whose sign differs from the first element's, treating a
 # zero as a change. Position 1 can never be flagged; the last position can.
 find_sign_changes <- function(x){
@@ -150,13 +165,21 @@ gen_mean <- function(y_m, p, delta, lower_bound = TRUE, minY, maxY){
   p*y_m + (1 - p)*delta*const + (1 - p)*(1 - delta)*y_m
 }
 
-# Variance of the outcome under the same imputation: a mixture of the observed
-# distribution, with weight p + (1 - p)(1 - delta), and a point mass at the
-# extreme value.
-gen_var <- function(y_m, y_s, p, delta, lower_bound = TRUE, minY, maxY) {
+# Sampling variance of gen_mean(), times the number of units p is a share of
+# (assigned units in the initial sample, attempts in the follow-up). gen_mean()
+# is w*y_m + (1 - w)*const with w = 1 - delta*(1 - p), and both y_m and p are
+# estimated. The first term is the respondent mean, which rests on the share p
+# of units that responded; the second is the response rate. Their covariance is
+# zero to first order.
+#
+# Footnote 13 of Coppock, Gerber, Green, and Kern (2017) has instead the
+# variance of the filled-in outcomes, w*y_s^2 + w*(1 - w)*(y_m - const)^2, which
+# counts outcomes set to y_m as if they had been observed. The two agree at
+# delta = 1, where nothing is filled in with y_m, and at p = 1.
+gen_mean_var <- function(y_m, y_s, p, delta, lower_bound = TRUE, minY, maxY) {
   const <- if (lower_bound) minY else maxY
-  mixture_weight <- p + (1 - p)*(1 - delta)
-  mixture_weight*y_s^2 + mixture_weight*(1 - mixture_weight)*(y_m - const)^2
+  w <- 1 - delta*(1 - p)
+  w^2*y_s^2/p + delta^2*p*(1 - p)*(y_m - const)^2
 }
 
 construct_manski_bounds <-
