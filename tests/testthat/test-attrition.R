@@ -1540,3 +1540,16 @@ test_that("the simulated example has an interior delta* at both conventional lev
   expect_equal(delta_star(0.10), 63 / 99)
   expect_equal(delta_star(0.05), 58 / 99)
 })
+
+test_that("print() gives the reason there is no delta*", {
+  printed <- function(conf.low, conf.high) {
+    x <- structure(
+      list(sims_df = data.frame(delta = c(0, 0.5, 1), conf.low, conf.high), delta_star = NA_real_),
+      class = "attrition_sensitivity"
+    )
+    gsub("\\s+", " ", paste(capture.output(print(x)), collapse = " "))
+  }
+  expect_match(printed(c(-1, -1, -1), c(1, 1, 1)), "already contains zero at delta = 0")
+  expect_match(printed(c(1, 1, 1), c(2, 2, 2)), "excludes zero at every value")
+  expect_match(printed(c(1, NA, 1), c(2, NA, 2)), "could not be computed")
+})
