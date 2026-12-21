@@ -96,3 +96,39 @@
 #' estimator_ds(Y_polarization_w2, Z, R1, Attempt, R2,
 #'              minY = 0, maxY = 6, data = levendusky_replication)
 "levendusky_replication"
+
+#' Simulated double sampling
+#'
+#' A simulated two-arm experiment for which the sensitivity analysis of
+#' Coppock, Gerber, Green, and Kern (2017) has a delta* strictly between 0 and
+#' 1. The paper's own application does not have one (see
+#' \code{\link{levendusky_replication}} and the package vignette).
+#'
+#' The design follows the paper's. Half of 2,000 subjects are assigned to
+#' treatment. The outcome runs from 0 to 6, and subjects with lower outcomes are
+#' less likely to respond to the first attempt, so initial nonresponse is
+#' nonignorable. A random sample of 100 initial nonrespondents in each arm is
+#' then pursued a second time. Each responds with probability 0.75, regardless of
+#' the outcome. The average treatment effect among the 2,000 subjects is 0.385.
+#' \code{data-raw/simulated_double_sampling.R} generates the data.
+#'
+#' @format A tibble with 2,000 rows and 5 columns:
+#' \describe{
+#'   \item{Z}{Treatment (1) versus control (0).}
+#'   \item{R1}{Responded to the first attempt.}
+#'   \item{Attempt}{Drawn into the follow-up sample.}
+#'   \item{R2}{Responded to the follow-up attempt.}
+#'   \item{Y}{The outcome, an integer from 0 to 6, \code{NA} for subjects who
+#'     never responded.}
+#' }
+#'
+#' @references
+#' Coppock, Alexander, Alan S. Gerber, Donald P. Green, and Holger L. Kern (2017).
+#' Combining Double Sampling and Bounds to Address Nonignorable Missing Outcomes
+#' in Randomized Experiments. \emph{Political Analysis} 25(2):188-206.
+#' \doi{10.1017/pan.2016.6}
+#'
+#' @examples
+#' sensitivity_ds(Y, Z, R1, Attempt, R2, minY = 0, maxY = 6,
+#'                data = simulated_double_sampling)
+"simulated_double_sampling"

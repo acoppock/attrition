@@ -1531,3 +1531,12 @@ test_that("the published sensitivity result does not survive the corrected varia
   expect_equal(unname(fit["std.error_lower"]), 0.0984445, tolerance = 1e-5)
   expect_lt(unname(fit["conf.low"]), 0)
 })
+
+test_that("the simulated example has an interior delta* at both conventional levels", {
+  delta_star <- function(alpha) {
+    sensitivity_ds(Y, Z, R1, Attempt, R2, minY = 0, maxY = 6, alpha = alpha,
+                   data = simulated_double_sampling)$delta_star
+  }
+  expect_equal(delta_star(0.10), 63 / 99)
+  expect_equal(delta_star(0.05), 58 / 99)
+})

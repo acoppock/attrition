@@ -74,6 +74,7 @@ reference:
   - title: Data
     contents:
       - levendusky_replication
+      - simulated_double_sampling
   - title: Package overview
     contents:
       - attrition-package

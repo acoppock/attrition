@@ -263,6 +263,28 @@ sensitivity_ds(Y = Y_polarization_w2,
                data = levendusky_replication)$delta_star
 ```
 
+### An example with a $\delta^*$
+
+To show what a $\delta^*$ looks like, the package includes `simulated_double_sampling`, a simulated experiment with the same design: 2,000 subjects, an outcome from 0 to 6, and a follow-up attempt at 100 initial nonrespondents in each arm. Subjects with lower outcomes are less likely to respond to the first attempt.
+
+```{r, fig.alt = "Sensitivity analysis of the simulated data, with delta-star marked where the confidence interval first reaches zero"}
+sens_simulated <-
+  sensitivity_ds(Y = Y,
+                 Z = Z,
+                 R1 = R1,
+                 Attempt = Attempt,
+                 R2 = R2,
+                 minY = 0,
+                 maxY = 6,
+                 alpha = 0.10,
+                 data = simulated_double_sampling)
+
+sens_simulated
+sens_simulated$sensitivity_plot
+```
+
+The estimate under ignorability is `r sprintf("%.2f", sens_simulated$sims_df$estimate_lower[1])`, and its interval excludes zero. The worst-case interval at `delta = 1` includes zero. In between, $\delta^*$ is `r sprintf("%.2f", sens_simulated$delta_star)`: we can leave the outcomes of more than half of the follow-up nonrespondents unmodeled before the interval reaches zero.
+
 ## Trimming bounds
 
 Trimming bounds (Lee, 2009) bracket the effect among subjects who would respond in either condition, the so-called "always reporters." The classic version runs on monotonicity: treatment moves response in one direction only. If treatment can only make subjects more likely to respond, never less, then no subject reports under control but not under treatment, so every control subject who reported is an always reporter. The treated subjects who reported are a mix of always reporters and subjects whom treatment induced to report, and the share of the second group is the difference in response rates divided by the treated response rate. Trimming that share off either tail of the treated outcome distribution bounds the effect among the always reporters.
