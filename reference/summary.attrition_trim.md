@@ -37,9 +37,9 @@ summary(estimator_trim(Y = Y_polarization_w2, Z = Z, R = R1,
 #> Trimming bounds on Y_polarization_w2
 #> Estimand: the average treatment effect among always-reporters
 #> 
-#>   Identification region [0.079, 0.163]
+#>   Identification region [0.076, 0.163]
 #>   Standard errors       0.102, 0.095
-#>   95% Imbens-Manski CI  [-0.095, 0.326]
+#>   95% Imbens-Manski CI  [-0.098, 0.325]
 #> 
 #> Design:     single sample
 #> Assumption: treatment never raised the chance of responding, so the treated

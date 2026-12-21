@@ -482,8 +482,8 @@ tidy(estimator_trim(Y = Y_polarization_w2,
 #> # A tibble: 3 × 10
 #>   term       estimate std.error conf.low conf.high estimate_lower estimate_upper
 #>   <chr>         <dbl>     <dbl>    <dbl>     <dbl>          <dbl>          <dbl>
-#> 1 bounds      NA        NA       -0.0949     0.326         0.0788          0.163
-#> 2 lower_bou…   0.0788    0.102   NA         NA            NA              NA    
+#> 1 bounds      NA        NA       -0.0977     0.325         0.0758          0.163
+#> 2 lower_bou…   0.0758    0.102   NA         NA            NA              NA    
 #> 3 upper_bou…   0.163     0.0954  NA         NA            NA              NA    
 #> # ℹ 3 more variables: std.error_lower <dbl>, std.error_upper <dbl>,
 #> #   outcome <chr>
@@ -545,10 +545,10 @@ cells |>
 #> # A tibble: 4 × 4
 #>   cell                             estimate_lower estimate_upper  width
 #>   <chr>                                     <dbl>          <dbl>  <dbl>
-#> 1 single sample, monotonicity              0.0788          0.163 0.0846
+#> 1 single sample, monotonicity              0.0758          0.163 0.0868
 #> 2 single sample, no monotonicity          -1.36            1.62  2.98  
-#> 3 double sampling, monotonicity            0.0327          0.243 0.210 
-#> 4 double sampling, no monotonicity        -0.268           0.568 0.836
+#> 3 double sampling, monotonicity            0.0304          0.242 0.212 
+#> 4 double sampling, no monotonicity        -0.273           0.569 0.842
 ```
 
 The two narrowing devices are doing different work. Double sampling
@@ -587,9 +587,9 @@ tidy(estimator_trim(Y = Y_polarization_w2,
 #> # A tibble: 3 × 10
 #>   term       estimate std.error conf.low conf.high estimate_lower estimate_upper
 #>   <chr>         <dbl>     <dbl>    <dbl>     <dbl>          <dbl>          <dbl>
-#> 1 bounds       NA        NA       -0.440     0.742         -0.268          0.568
-#> 2 lower_bou…   -0.268     0.104   NA        NA             NA             NA    
-#> 3 upper_bou…    0.568     0.106   NA        NA             NA             NA    
+#> 1 bounds       NA        NA       -0.444     0.741         -0.273          0.569
+#> 2 lower_bou…   -0.273     0.104   NA        NA             NA             NA    
+#> 3 upper_bou…    0.569     0.105   NA        NA             NA             NA    
 #> # ℹ 3 more variables: std.error_lower <dbl>, std.error_upper <dbl>,
 #> #   outcome <chr>
 ```

@@ -202,9 +202,9 @@ df <- data.frame(Y, Z, R)
 # Single-stage: trimming bounds under monotonicity, with Lee (2009) standard errors
 estimator_trim(Y = Y, Z = Z, R = R, data = df)
 #>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low 
-#>      0.01761468      0.64239649      0.09007908      0.09972250     -0.13055222 
+#>      0.01963452      0.64388144      0.09000885      0.09975516     -0.12841687 
 #>       conf.high       Out0_mono      Out1L_mono      Out1U_mono control_group_N 
-#>      0.80642541      2.93353474      2.95114943      3.57593123    331.00000000 
+#>      0.80796408      2.93353474      2.95316926      3.57741618    331.00000000 
 #>   treat_group_N               Q              f1              f0          pi_r_1 
 #>    417.00000000      0.16385742      0.18713450      0.32032854      0.81286550 
 #>          pi_r_0              yU              yL 
@@ -213,9 +213,9 @@ estimator_trim(Y = Y, Z = Z, R = R, data = df)
 # Bootstrap standard errors instead
 estimator_trim(Y = Y, Z = Z, R = R, se = "bootstrap", sims = 200, data = df)
 #>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low 
-#>      0.01761468      0.64239649      0.08467663      0.09880524     -0.12166598 
+#>      0.01963452      0.64388144      0.08481024      0.09868621     -0.11986592 
 #>       conf.high       Out0_mono      Out1L_mono      Out1U_mono control_group_N 
-#>      0.80491665      2.93353474      2.95114943      3.57593123    331.00000000 
+#>      0.80620581      2.93353474      2.95316926      3.57741618    331.00000000 
 #>   treat_group_N               Q              f1              f0          pi_r_1 
 #>    417.00000000      0.16385742      0.18713450      0.32032854      0.81286550 
 #>          pi_r_0              yU              yL 
@@ -232,9 +232,9 @@ df_rev <- data.frame(Y = Y_rev, Z = Z, R = R_rev)
 estimator_trim(Y = Y, Z = Z, R = R,
                monotonicity = "treatment_decreases_response", data = df_rev)
 #>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low 
-#>      0.10825411      0.64774281      0.09089730      0.09435331     -0.04125865 
+#>      0.10810281      0.64392751      0.09090185      0.09425105     -0.04141743 
 #>       conf.high       Out1_mono      Out0L_mono      Out0U_mono control_group_N 
-#>      0.80294018      3.30056180      3.19230769      2.65281899    397.00000000 
+#>      0.79895668      3.30056180      3.19245899      2.65663429    397.00000000 
 #>   treat_group_N               Q              f1              f0          pi_r_1 
 #>    356.00000000      0.14872263      0.30604288      0.18480493      0.69395712 
 #>          pi_r_0              yU              yL 
@@ -245,9 +245,9 @@ estimator_trim(Y = Y, Z = Z, R = R,
 estimator_trim(Y = Y, Z = Z, R = R, monotonicity = "none",
                se = "bootstrap", sims = 200, data = df)
 #>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low 
-#>      -0.8567460       1.4592918       0.1331254       0.1180387      -1.0757179 
+#>      -0.8536867       1.4547058       0.1335334       0.1182784      -1.0733296 
 #>       conf.high           Out0L           Out0U           Out1L           Out1U 
-#>       1.6534482       2.4142259       3.4083333       2.5515873       3.8735178 
+#>       1.6492565       2.4199478       3.4091230       2.5554364       3.8746536 
 #> control_group_N   treat_group_N           trim0           trim1              f1 
 #>     331.0000000     417.0000000       0.2753308       0.3940732       0.1871345 
 #>              f0          pi_r_1          pi_r_0 

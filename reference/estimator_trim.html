@@ -230,9 +230,9 @@ Principal Stratification When Some Outcomes are Truncated by "Death".
 <span class="r-in"><span><span class="co"># Single-stage: trimming bounds under monotonicity, with Lee (2009) standard errors</span></span></span>
 <span class="r-in"><span><span class="fu">estimator_trim</span><span class="op">(</span>Y <span class="op">=</span> <span class="va">Y</span>, Z <span class="op">=</span> <span class="va">Z</span>, R <span class="op">=</span> <span class="va">R</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.01761468      0.64239649      0.09007908      0.09972250     -0.13055222 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.01963452      0.64388144      0.09000885      0.09975516     -0.12841687 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       conf.high       Out0_mono      Out1L_mono      Out1U_mono control_group_N </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.80642541      2.93353474      2.95114943      3.57593123    331.00000000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.80796408      2.93353474      2.95316926      3.57741618    331.00000000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   treat_group_N               Q              f1              f0          pi_r_1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    417.00000000      0.16385742      0.18713450      0.32032854      0.81286550 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          pi_r_0              yU              yL </span>
@@ -241,9 +241,9 @@ Principal Stratification When Some Outcomes are Truncated by "Death".
 <span class="r-in"><span><span class="co"># Bootstrap standard errors instead</span></span></span>
 <span class="r-in"><span><span class="fu">estimator_trim</span><span class="op">(</span>Y <span class="op">=</span> <span class="va">Y</span>, Z <span class="op">=</span> <span class="va">Z</span>, R <span class="op">=</span> <span class="va">R</span>, se <span class="op">=</span> <span class="st">"bootstrap"</span>, sims <span class="op">=</span> <span class="fl">200</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.01761468      0.64239649      0.08467663      0.09880524     -0.12166598 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.01963452      0.64388144      0.08481024      0.09868621     -0.11986592 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       conf.high       Out0_mono      Out1L_mono      Out1U_mono control_group_N </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.80491665      2.93353474      2.95114943      3.57593123    331.00000000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.80620581      2.93353474      2.95316926      3.57741618    331.00000000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   treat_group_N               Q              f1              f0          pi_r_1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    417.00000000      0.16385742      0.18713450      0.32032854      0.81286550 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          pi_r_0              yU              yL </span>
@@ -260,9 +260,9 @@ Principal Stratification When Some Outcomes are Truncated by "Death".
 <span class="r-in"><span><span class="fu">estimator_trim</span><span class="op">(</span>Y <span class="op">=</span> <span class="va">Y</span>, Z <span class="op">=</span> <span class="va">Z</span>, R <span class="op">=</span> <span class="va">R</span>,</span></span>
 <span class="r-in"><span>               monotonicity <span class="op">=</span> <span class="st">"treatment_decreases_response"</span>, data <span class="op">=</span> <span class="va">df_rev</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.10825411      0.64774281      0.09089730      0.09435331     -0.04125865 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.10810281      0.64392751      0.09090185      0.09425105     -0.04141743 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       conf.high       Out1_mono      Out0L_mono      Out0U_mono control_group_N </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.80294018      3.30056180      3.19230769      2.65281899    397.00000000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.79895668      3.30056180      3.19245899      2.65663429    397.00000000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   treat_group_N               Q              f1              f0          pi_r_1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    356.00000000      0.14872263      0.30604288      0.18480493      0.69395712 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          pi_r_0              yU              yL </span>
@@ -273,9 +273,9 @@ Principal Stratification When Some Outcomes are Truncated by "Death".
 <span class="r-in"><span><span class="fu">estimator_trim</span><span class="op">(</span>Y <span class="op">=</span> <span class="va">Y</span>, Z <span class="op">=</span> <span class="va">Z</span>, R <span class="op">=</span> <span class="va">R</span>, monotonicity <span class="op">=</span> <span class="st">"none"</span>,</span></span>
 <span class="r-in"><span>               se <span class="op">=</span> <span class="st">"bootstrap"</span>, sims <span class="op">=</span> <span class="fl">200</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.8567460       1.4592918       0.1331254       0.1180387      -1.0757179 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.8536867       1.4547058       0.1335334       0.1182784      -1.0733296 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       conf.high           Out0L           Out0U           Out1L           Out1U </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       1.6534482       2.4142259       3.4083333       2.5515873       3.8735178 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       1.6492565       2.4199478       3.4091230       2.5554364       3.8746536 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> control_group_N   treat_group_N           trim0           trim1              f1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     331.0000000     417.0000000       0.2753308       0.3940732       0.1871345 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              f0          pi_r_1          pi_r_0 </span>

@@ -2,6 +2,18 @@
 
 ## attrition (development version)
 
+- [`estimator_trim()`](https://alexandercoppock.com/attrition/reference/estimator_trim.md)
+  now trims exactly the share the bounds call for. It kept or dropped
+  whole respondents at the cutoff, so the share retained missed its
+  target, and the lower side also dropped a respondent sitting exactly
+  on the cutoff. Bounds could change when every row of the data was
+  duplicated. The respondent at the cutoff is now kept in part. The
+  error shrinks as the sample grows: for the Levendusky and Malhotra
+  data with double sampling and no monotonicity assumption, the bounds
+  move from \[-0.268, 0.568\] to \[-0.273, 0.569\]. Trimming a group too
+  small to give up a whole respondent now returns bounds, where it had
+  been an error.
+
 ## attrition 1.0.0
 
 CRAN release: 2026-09-18
