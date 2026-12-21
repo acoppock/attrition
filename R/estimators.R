@@ -158,6 +158,22 @@ reverse_monotonicity_labels <- function(out) {
     yL              =  unname(out["yU"]))
 }
 
+# Integrate the empirical quantile function from either end. Express
+# weights in respondent counts so an exact cutoff keeps its boundary row.
+tail_moments <- function(rows, fraction, upper = FALSE) {
+  if (upper) rows <- rows[rev(seq_len(nrow(rows))), , drop = FALSE]
+  n <- nrow(rows)
+  target <- n * fraction
+  w <- n * rows$Weight
+  before <- c(0, utils::head(cumsum(w), -1L))
+  mass <- pmin(w, pmax(0, target - before))
+  # Avoid moving the threshold a whole order statistic for roundoff.
+  mass[mass <= 8 * .Machine$double.eps * target] <- 0
+  mu <- weighted.mean(rows$Out, mass)
+  list(mean = mu, variance = weighted.mean((rows$Out - mu)^2, mass),
+       threshold = rows$Out[max(which(mass > 0))], count = target)
+}
+
 trimming_bounds <-
   function(Out, Treat, Fail, Weight, monotonicity = FALSE) {
 
@@ -173,9 +189,6 @@ trimming_bounds <-
 
     OutS0$Weight <- OutS0$Weight/sum(OutS0$Weight)
     OutS1$Weight <- OutS1$Weight/sum(OutS1$Weight)
-
-    OutS0.CDF <- cumsum(OutS0$Weight)
-    OutS1.CDF <- cumsum(OutS1$Weight)
 
     f0 <- sum(Weight[Fail==1 & Treat==0])/sum(Weight[Treat==0])
     f1 <- sum(Weight[Fail==1 & Treat==1])/sum(Weight[Treat==1])
@@ -205,31 +218,25 @@ trimming_bounds <-
                  var_control = sum(OutS0$Weight * (OutS0$Out - Out0_mono)^2)))
       }
 
-      keep_U <- OutS1.CDF > Q
-      keep_L <- OutS1.CDF < (1-Q)
-      if (!any(keep_U) || !any(keep_L)) {
-        stop("Trimming ", signif(Q, 3), " of the trimmed group leaves nothing behind on one ",
-             "side. The group has too few distinct weighted observations to support a ",
-             "trimming proportion this large.", call. = FALSE)
-      }
-      Out1U_mono <- weighted.mean(OutS1$Out[keep_U], OutS1$Weight[keep_U])
-      Out1L_mono <- weighted.mean(OutS1$Out[keep_L], OutS1$Weight[keep_L])
+      hi <- tail_moments(OutS1, 1 - Q, upper = TRUE)
+      lo <- tail_moments(OutS1, 1 - Q)
+      Out1U_mono <- hi$mean
+      Out1L_mono <- lo$mean
 
       upper_bound <- Out1U_mono - Out0_mono
       lower_bound <- Out1L_mono - Out0_mono
 
       # Trimming thresholds actually used, and the variance of the retained
       # outcomes on each side. Lee (2009) Proposition 3 needs both.
-      yU <- min(OutS1$Out[keep_U])
-      yL <- max(OutS1$Out[keep_L])
+      yU <- hi$threshold
+      yL <- lo$threshold
 
       return(c(upper_bound = upper_bound, lower_bound = lower_bound,
                Out0_mono = Out0_mono, Out1L_mono=Out1L_mono, Out1U_mono = Out1U_mono,
                control_group_N = nrow(OutS0), treat_group_N = nrow(OutS1), Q = Q, f1 = f1, f0 = f0, pi_r_1 = 1 - f1, pi_r_0 = 1 - f0,
                yU = yU, yL = yL,
-               var_keep_U = sum(OutS1$Weight[keep_U]/sum(OutS1$Weight[keep_U]) * (OutS1$Out[keep_U] - Out1U_mono)^2),
-               var_keep_L = sum(OutS1$Weight[keep_L]/sum(OutS1$Weight[keep_L]) * (OutS1$Out[keep_L] - Out1L_mono)^2),
-               n_keep_U = sum(keep_U), n_keep_L = sum(keep_L),
+               var_keep_U = hi$variance, var_keep_L = lo$variance,
+               n_keep_U = hi$count, n_keep_L = lo$count,
                var_control = sum(OutS0$Weight * (OutS0$Out - Out0_mono)^2)))
 
     }else{
@@ -249,22 +256,10 @@ trimming_bounds <-
       trim0 <- (f1)/(1-f0)
       trim1 <- (f0)/(1-f1)
 
-      keep0_U <- OutS0.CDF > trim0
-      keep0_L <- OutS0.CDF < (1-trim0)
-      keep1_U <- OutS1.CDF > trim1
-      keep1_L <- OutS1.CDF < (1-trim1)
-      if (!any(keep0_U) || !any(keep0_L) || !any(keep1_U) || !any(keep1_L)) {
-        stop("Trimming ", signif(trim0, 3), " of the control group and ", signif(trim1, 3),
-             " of the treatment group leaves nothing behind on one side. The groups have too ",
-             "few distinct weighted observations to support trimming proportions this large.",
-             call. = FALSE)
-      }
-
-      Out0U <- weighted.mean(OutS0$Out[keep0_U], OutS0$Weight[keep0_U])
-      Out0L <- weighted.mean(OutS0$Out[keep0_L], OutS0$Weight[keep0_L])
-
-      Out1U <- weighted.mean(OutS1$Out[keep1_U], OutS1$Weight[keep1_U])
-      Out1L <- weighted.mean(OutS1$Out[keep1_L], OutS1$Weight[keep1_L])
+      Out0U <- tail_moments(OutS0, 1 - trim0, upper = TRUE)$mean
+      Out0L <- tail_moments(OutS0, 1 - trim0)$mean
+      Out1U <- tail_moments(OutS1, 1 - trim1, upper = TRUE)$mean
+      Out1L <- tail_moments(OutS1, 1 - trim1)$mean
 
       upper_bound = Out1U - Out0L
       lower_bound = Out1L - Out0U

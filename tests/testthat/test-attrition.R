@@ -255,8 +255,8 @@ test_that("estimator_ev with strata (paper data)", {
 test_that("estimator_trim DS path (paper data)", {
   out <- estimator_trim(Y = Y_polarization_w2, Z = Z, R1 = R1, Attempt = Attempt, R2 = R2,
                         se = "none", data = levendusky_replication)
-  expect_equal(unname(out["estimate_upper"]),  0.567599031583528,  tolerance = 1e-10)
-  expect_equal(unname(out["estimate_lower"]), -0.268142333620083,  tolerance = 1e-10)
+  expect_equal(unname(out["estimate_upper"]),  0.569083404605830,  tolerance = 1e-10)
+  expect_equal(unname(out["estimate_lower"]), -0.272873421222582,  tolerance = 1e-10)
 })
 
 test_that("estimator_trim R path returns NA bounds on monotonicity violation (paper data)", {
@@ -356,13 +356,12 @@ test_that("the no-monotonicity bounds are Imai (2008) Proposition 1 at the Frech
 
   y1 <- sort(d$Y_polarization_w2[d$Z == 1 & d$R1 == 1])
   y0 <- sort(d$Y_polarization_w2[d$Z == 0 & d$R1 == 1])
-  cdf1 <- seq_along(y1)/length(y1)
-  cdf0 <- seq_along(y0)/length(y0)
-
-  expect_equal(unname(out["estimate_upper"]),
-               mean(y1[cdf1 > trim1]) - mean(y0[cdf0 < 1 - trim0]))
-  expect_equal(unname(out["estimate_lower"]),
-               mean(y1[cdf1 < 1 - trim1]) - mean(y0[cdf0 > trim0]))
+  # Independently minimize the upper-tail bound over possible cutoffs.
+  upper <- function(y, trim) {
+    min(vapply(unique(y), function(t) t + mean(pmax(y - t, 0))/(1 - trim), numeric(1)))
+  }
+  expect_equal(unname(out["estimate_upper"]), upper(y1, trim1) + upper(-y0, trim0))
+  expect_equal(unname(out["estimate_lower"]), -upper(-y1, trim1) - upper(y0, trim0))
 })
 
 test_that("dropping monotonicity widens the identification region it is dropped from", {
@@ -483,18 +482,14 @@ test_that("the no-monotonicity bounds refuse to exist when the Frechet bound is 
   expect_silent(estimator_trim(Y, Z, R = R, se = "none", data = df))
 })
 
-test_that("a trimming proportion too large for the group is an error, not a NaN", {
-  # Two treated respondents with a trimming proportion of 0.5: the lower-bound side
-  # retains nothing
+test_that("a half trim retains one of two respondents", {
   df <- data.frame(
     Y = c(1, 2, 3, 4, 5, 6, 7, 8),
     Z = c(1, 1, 1, 1, 0, 0, 0, 0),
     R = c(1, 1, 0, 0, 1, 0, 0, 0)
   )
-  expect_error(
-    estimator_trim(Y, Z, R = R, se = "none", data = df),
-    "leaves nothing behind"
-  )
+  fit <- estimator_trim(Y, Z, R = R, se = "none", data = df)
+  expect_equal(unname(fit[1:2]), c(-4, -3))
 })
 
 test_that("estimator_ds_sens(delta=1) exactly matches estimator_ds (paper data)", {
@@ -532,16 +527,16 @@ test_that("estimator_ev with strata produces stable results on synthetic data", 
 test_that("estimator_trim R path (monotonicity) produces stable results on synthetic data", {
   df  <- make_synthetic()
   out <- estimator_trim(Y, Z, R = R1, data = df)
-  expect_equal(unname(out["estimate_upper"]),  0.534610520108332, tolerance = 1e-10)
-  expect_equal(unname(out["estimate_lower"]),  0.100617821905443, tolerance = 1e-10)
+  expect_equal(unname(out["estimate_upper"]),  0.535896821371433, tolerance = 1e-10)
+  expect_equal(unname(out["estimate_lower"]),  0.104382527854112, tolerance = 1e-10)
   expect_equal(unname(out["Q"]),            0.101526858997151, tolerance = 1e-10)
 })
 
 test_that("estimator_trim DS path produces stable results on synthetic data", {
   df  <- make_synthetic()
   out <- estimator_trim(Y, Z, R1 = R1, Attempt = Attempt, R2 = R2, se = "none", data = df)
-  expect_equal(unname(out["estimate_upper"]),  0.544188162330423,  tolerance = 1e-10)
-  expect_equal(unname(out["estimate_lower"]),  0.0677009048063324, tolerance = 1e-10)
+  expect_equal(unname(out["estimate_upper"]),  0.545772814967149,  tolerance = 1e-10)
+  expect_equal(unname(out["estimate_lower"]),  0.064106626860076, tolerance = 1e-10)
 })
 
 test_that("estimator_ds_sens delta=0.5 produces stable results on synthetic data", {
@@ -844,8 +839,8 @@ test_that("Lee (2009) analytic standard errors are produced and stable", {
   out <- estimator_trim(Y, Z, R = R1, data = df)
   expect_true(all(c("std.error_lower", "std.error_upper", "conf.low", "conf.high") %in% names(out)))
   expect_true(all(out[c("std.error_lower", "std.error_upper")] > 0))
-  expect_equal(unname(out["std.error_lower"]), 0.108109837320316, tolerance = 1e-8)
-  expect_equal(unname(out["std.error_upper"]), 0.0939297066416204, tolerance = 1e-8)
+  expect_equal(unname(out["std.error_lower"]), 0.108044655767935, tolerance = 1e-8)
+  expect_equal(unname(out["std.error_upper"]), 0.093953869880723, tolerance = 1e-8)
   # The Imbens-Manski interval must contain the identified set
   expect_lte(unname(out["conf.low"]), unname(out["estimate_lower"]))
   expect_gte(unname(out["conf.high"]), unname(out["estimate_upper"]))
@@ -1196,19 +1191,14 @@ test_that("double sampling under monotonicity relabels its intermediates correct
   expect_lt(unname(out["Out0U_mono"]), unname(out["Out0L_mono"]))
 })
 
-test_that("the no-monotonicity branch also refuses a trimming proportion it cannot fill", {
-  # Missingness of 0.25 and 0.5 leaves the Frechet bound positive, so the bounds
-  # are defined, but trimming half of two control respondents from the bottom
-  # keeps nothing
+test_that("positive overlap can retain one respondent per arm", {
   df <- data.frame(
     Y = c(1, 2, 3, 4, 5, 6, 7, 8),
     Z = c(1, 1, 1, 1, 0, 0, 0, 0),
     R = c(1, 1, 1, 0, 1, 1, 0, 0)
   )
-  expect_error(
-    estimator_trim(Y, Z, R = R, monotonicity = "none", se = "none", data = df),
-    "leaves nothing behind"
-  )
+  fit <- estimator_trim(Y, Z, R = R, monotonicity = "none", se = "none", data = df)
+  expect_equal(unname(fit[1:2]), c(-5, -2))
 })
 
 # ── Input validation that had no test ────────────────────────────────────────
@@ -1485,4 +1475,17 @@ test_that("an arm with no respondents, attempts or follow-up respondents is an e
   stratum_empty$R2[stratum_empty$strata == 1 & stratum_empty$Z == 1] <- 0
   expect_error(estimator_ds(Y, Z, R1, Attempt, R2, strata = strata, minY = 1, maxY = 5,
                             data = stratum_empty), "every stratum")
+})
+
+test_that("fractional tails respect ties, replication and complete response", {
+  d <- data.frame(Z = rep(0:1, c(8, 4)), R = c(rep(1, 5), rep(0, 3), rep(1, 4)),
+                  Y = c(rep(0, 5), rep(NA_real_, 3), 0, 0, 0, 1))
+  for (copies in 1:3) {
+    x <- d[rep(seq_len(nrow(d)), each = copies), ]
+    fit <- estimator_trim(Y, Z, R = R, se = "none", data = x)
+    expect_equal(unname(fit[1:2]), c(0, .4))
+  }
+  d <- data.frame(Y = c(0, 1, 0, 1), Z = c(0, 0, 1, 1), R = 1)
+  fit <- estimator_trim(Y, Z, R = R, se = "none", monotonicity = "none", data = d)
+  expect_equal(unname(fit[1:2]), c(0, 0))
 })
