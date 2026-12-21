@@ -28,7 +28,7 @@ print.attrition_trim <- function(x, ...) {
 
 #' Print a sensitivity analysis
 #'
-#' Reports delta*, the smallest value of the sensitivity parameter at which the
+#' Reports delta*, the first value of the sensitivity parameter at which the
 #' confidence interval reaches zero, and names the components of the object.
 #' Printing the list itself would draw the plot, which is not what a glance at
 #' the result should do.
@@ -43,10 +43,17 @@ print.attrition_sensitivity <- function(x, ...) {
   level <- format_pct(1 - (attr(x, "alpha") %||% 0.05), digits = 0)
   cat("Sensitivity analysis on ", attr(x, "outcome") %||% "the outcome", "\n", sep = "")
   if (is.na(x$delta_star)) {
-    writeLines(strwrap(paste0(
-      "delta*: none. The ", level, " confidence interval contains zero at every ",
-      "delta, including delta = 0, where ignorability is assumed for all follow-up ",
-      "nonrespondents."), width = 76, exdent = 2))
+    inside <- covers_zero(x$sims_df)
+    reason <- if (isTRUE(inside[1])) {
+      paste("already contains zero at delta = 0, where ignorability is assumed for",
+            "all follow-up nonrespondents.")
+    } else if (anyNA(inside)) {
+      "could not be computed at one or more values of delta."
+    } else {
+      "excludes zero at every value of delta."
+    }
+    writeLines(strwrap(paste0("delta*: none. The ", level, " confidence interval ", reason),
+                       width = 76, exdent = 2))
   } else {
     writeLines(strwrap(paste0(
       "delta* = ", format(round(x$delta_star, 3), nsmall = 3), ": the ", level,

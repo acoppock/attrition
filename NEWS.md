@@ -1,5 +1,11 @@
 # attrition (development version)
 
+* `estimator_ds_sens()` and `sensitivity_ds()` report corrected standard errors for `delta` below 1. Footnote 13 of Coppock, Gerber, Green, and Kern (2017), which version 1.0.0 implements, uses the variance of the filled-in outcomes, as if the outcomes assigned to ignorable nonrespondents had been observed. The correct variance is that of the estimate, which rests on the follow-up respondents alone. At `delta = 0` the old standard errors were too small, by more the lower the follow-up response rate; in between they could be too small or too large. Estimates are unchanged, and so is everything at `delta = 1`, including `estimator_ds()`. For the Levendusky and Malhotra data the standard error at `delta = 0` goes from 0.087 to 0.098, the 90 percent interval now includes zero there, and the delta* of 0.07 reported in the paper no longer exists.
+
+* `sensitivity_ds()` reports delta* only when the interval excludes zero at `delta = 0`, and takes the first value at which it includes zero. It used to take the first change of sign in either limit, which could name a value at which the interval stopped including zero. `print()` now says why there is no delta*.
+
+* The help page for `estimator_trim()` says that assignment and follow-up probabilities must be constant within arm. Its message about response rates that run against the assumed direction no longer says monotonicity is violated, since sampling variability alone can produce them.
+
 * `estimator_trim()` now trims exactly the share the bounds call for. It kept or dropped whole respondents at the cutoff, so the share retained missed its target, and the lower side also dropped a respondent sitting exactly on the cutoff. Bounds could change when every row of the data was duplicated. The respondent at the cutoff is now kept in part. The error shrinks as the sample grows: for the Levendusky and Malhotra data with double sampling and no monotonicity assumption, the bounds move from [-0.268, 0.568] to [-0.273, 0.569]. Trimming a group too small to give up a whole respondent now returns bounds, where it had been an error.
 
 # attrition 1.0.0

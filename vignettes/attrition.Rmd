@@ -227,7 +227,7 @@ estimator_ds_sens(Y = Y_polarization_w2,
                   data = levendusky_replication)
 ```
 
-`sensitivity_ds` sweeps `delta` from 0 to 1 and looks for $\delta^*$, the smallest value at which the confidence interval starts to include zero. A $\delta^*$ near zero means the finding rests on assuming away nearly all of the missingness; a $\delta^*$ near one means it survives almost any amount.
+`sensitivity_ds` sweeps `delta` from 0 to 1 and looks for $\delta^*$, the first value at which the confidence interval includes zero, provided it excludes zero at `delta = 0`. A $\delta^*$ near zero means the finding rests on assuming away nearly all of the missingness; a $\delta^*$ near one means it survives almost any amount.
 
 ```{r, fig.alt = "Identification regions and confidence intervals as a function of the sensitivity parameter delta"}
 sens <-
@@ -245,9 +245,11 @@ sens
 sens$sensitivity_plot
 ```
 
-The plot reads left to right, from ignorability at `delta = 0` to the worst case at `delta = 1`. The two lines are the lower and upper bound estimates, which coincide at the left edge, where the estimator returns a point, and separate as more of the follow-up nonrespondents are left unmodeled. The shaded band is the confidence interval around them, and $\delta^*$ is marked at the point where that band first reaches the dashed line at zero.
+The plot reads left to right, from ignorability at `delta = 0` to the worst case at `delta = 1`. The two lines are the lower and upper bound estimates, which coincide at the left edge, where the estimator returns a point, and separate as more of the follow-up nonrespondents are left unmodeled. The shaded band is the confidence interval around them. When there is a $\delta^*$, it is marked at the point where that band first reaches the dashed line at zero.
 
-At the 10 percent level, $\delta^*$ is 0.07. The naive result is fragile: allowing ignorability to fail for 7 percent of the follow-up nonrespondents is enough to erase it. At the 5 percent level there is no $\delta^*$ at all, because the interval around the naive estimate already includes zero, and `delta_star` is `NA`.
+Here there is no $\delta^*$, at the 10 percent level or at the 5 percent level. The estimate under ignorability is 0.16 with a standard error of 0.10, so the interval already includes zero at `delta = 0` and `delta_star` is `NA`.
+
+The published paper reports a $\delta^*$ of 0.07 at the 10 percent level. The variance in its footnote 13 treats the outcomes filled in for the ignorable nonrespondents as if they had been observed, which gives a standard error of 0.09 at `delta = 0`. The package uses the corrected variance. The estimates, and the worst-case bounds at `delta = 1`, are the same under both.
 
 ```{r}
 sensitivity_ds(Y = Y_polarization_w2,

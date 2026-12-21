@@ -53,17 +53,19 @@ An object of class \code{"attrition_sensitivity"}: a list with three
   frame of bounds and confidence intervals at each value of \code{delta}; and
   \code{delta_star}, a single number giving delta*, or \code{NA} when no
   delta* exists, which happens when the confidence interval already contains
-  zero at delta = 0. Printing reports delta*;
+  zero at delta = 0 and when it excludes zero throughout. Printing reports
+  delta*;
   \code{\link[=tidy.attrition_sensitivity]{tidy()}} returns \code{sims_df}.
 }
 \description{
 Searches over \code{delta}, the sensitivity parameter of
-\code{\link{estimator_ds_sens}}, for delta*: the smallest value at which the
-confidence interval starts to include zero. A delta* near zero means the
+\code{\link{estimator_ds_sens}}, for delta*: the first value on the grid at
+which the confidence interval includes zero, having excluded it at
+\code{delta = 0}. A delta* near zero means the
 finding rests on assuming away nearly all of the missingness; a delta* near
 one means it survives almost any amount. Returns the search, a plot of it, and
 delta* itself, which is \code{NA} when the interval already includes zero
-under ignorability.
+under ignorability. The intervals are pointwise in \code{delta}.
 }
 \examples{
 set.seed(343)

@@ -243,6 +243,11 @@ estimator_ev <- function(Y, Z, R, minY, maxY, strata = NULL, alpha = 0.05, data)
 #' and \code{monotonicity} picks the selection assumption, which decides which
 #' arm is trimmed and by how much.
 #'
+#' Response rates are pooled over everyone in an arm, so the assignment
+#' probability, and with double sampling the follow-up probability, must be the
+#' same for everyone. There is no \code{strata} argument: when those probabilities
+#' differ across blocks the bounds are biased, even with no attrition.
+#'
 #' @param Y The (unquoted) outcome variable, or a formula \code{outcome ~ treatment}
 #'   for use with \code{declare_estimator(.method = estimator_trim)}. Must be numeric.
 #' @param Z The (unquoted) assignment indicator variable. Must be numeric and take values 0 or 1.
@@ -287,8 +292,8 @@ estimator_ev <- function(Y, Z, R, minY, maxY, strata = NULL, alpha = 0.05, data)
 #'   and \code{conf.low} and \code{conf.high}, the joint Imbens-Manski
 #'   confidence interval. The intermediate quantities used to build them follow,
 #'   and differ between the two paths. All six lead elements are \code{NA}, with a
-#'   warning naming the other direction, when monotonicity is violated in the
-#'   direction assumed. Pass to
+#'   warning naming the other direction, when the observed response rates run
+#'   against the direction assumed. Pass to
 #'   \code{\link[=tidy.attrition_trim]{tidy()}} for a data frame.
 #'
 #' @details
@@ -490,7 +495,7 @@ estimator_trim <-
     out <- tryCatch(estimate(all_rows),
                     attrition_monotonicity_violation = \(e) NULL)
     if (is.null(out)) {
-      warning("Monotonicity is violated in the direction assumed: the ",
+      warning("The response rates run against the direction assumed: the ",
               if (flip) "treatment" else "control",
               " group responded at the higher rate, so the trimming proportion is negative ",
               "and every bound is NA. Setting monotonicity = \"",
@@ -556,6 +561,12 @@ estimator_trim <-
 #' with the mean and variance observed among the follow-up respondents. At
 #' \code{delta = 1} the estimator reproduces \code{\link{estimator_ds}}, and at
 #' \code{delta = 0} it returns a point estimate.
+#'
+#' The standard errors correct footnote 13 of Coppock, Gerber, Green, and Kern
+#' (2017), which treats the outcomes filled in for the ignorable nonrespondents as
+#' if they had been observed. The mean among follow-up respondents is estimated
+#' from those respondents only, and the standard errors here reflect that. The two
+#' versions agree at \code{delta = 1}.
 #'
 #' @param Y The (unquoted) outcome variable, or a formula \code{outcome ~ treatment}
 #'   for use with \code{declare_estimator(.method = estimator_ds_sens)}. Must be numeric.
@@ -649,12 +660,13 @@ estimator_ds_sens <- function(Y, Z, R1, Attempt, R2, minY, maxY, delta, strata =
 #' Sensitivity Analysis
 #'
 #' Searches over \code{delta}, the sensitivity parameter of
-#' \code{\link{estimator_ds_sens}}, for delta*: the smallest value at which the
-#' confidence interval starts to include zero. A delta* near zero means the
+#' \code{\link{estimator_ds_sens}}, for delta*: the first value on the grid at
+#' which the confidence interval includes zero, having excluded it at
+#' \code{delta = 0}. A delta* near zero means the
 #' finding rests on assuming away nearly all of the missingness; a delta* near
 #' one means it survives almost any amount. Returns the search, a plot of it, and
 #' delta* itself, which is \code{NA} when the interval already includes zero
-#' under ignorability.
+#' under ignorability. The intervals are pointwise in \code{delta}.
 #'
 #' @param Y The (unquoted) outcome variable, or a formula \code{outcome ~ treatment}.
 #'   Must be numeric.
@@ -679,7 +691,8 @@ estimator_ds_sens <- function(Y, Z, R1, Attempt, R2, minY, maxY, delta, strata =
 #'   frame of bounds and confidence intervals at each value of \code{delta}; and
 #'   \code{delta_star}, a single number giving delta*, or \code{NA} when no
 #'   delta* exists, which happens when the confidence interval already contains
-#'   zero at delta = 0. Printing reports delta*;
+#'   zero at delta = 0 and when it excludes zero throughout. Printing reports
+#'   delta*;
 #'   \code{\link[=tidy.attrition_sensitivity]{tidy()}} returns \code{sims_df}.
 #' @importFrom ggplot2 ggplot aes geom_line geom_ribbon geom_point geom_text
 #' @importFrom ggplot2 geom_hline xlab ylab theme_bw
@@ -768,11 +781,7 @@ sensitivity_ds <- function(Y, Z, R1, Attempt, R2, minY, maxY, sims = 100, strata
     theme_bw()
 
 
-  # delta*: the smallest delta at which the confidence interval reaches zero.
-  # NA when the interval contains zero at every delta, including delta = 0,
-  # which is to say when the naive estimate is not significant to begin with.
-  crossings <- with(sims_df, delta[change_any])
-  delta_star <- if (length(crossings) >= 1) min(crossings) else NA_real_
+  delta_star <- find_delta_star(sims_df)
 
   if (!is.na(delta_star)) {
     star_df <- data.frame(delta = delta_star,

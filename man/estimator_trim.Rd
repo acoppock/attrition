@@ -75,8 +75,8 @@ A named numeric vector leading with the same six elements as the
   and \code{conf.low} and \code{conf.high}, the joint Imbens-Manski
   confidence interval. The intermediate quantities used to build them follow,
   and differ between the two paths. All six lead elements are \code{NA}, with a
-  warning naming the other direction, when monotonicity is violated in the
-  direction assumed. Pass to
+  warning naming the other direction, when the observed response rates run
+  against the direction assumed. Pass to
   \code{\link[=tidy.attrition_trim]{tidy()}} for a data frame.
 }
 \description{
@@ -89,6 +89,12 @@ and \code{monotonicity} picks the selection assumption, which decides which
 arm is trimmed and by how much.
 }
 \details{
+Response rates are pooled over everyone in an arm, so the assignment
+probability, and with double sampling the follow-up probability, must be the
+same for everyone. There is no \code{strata} argument: when those probabilities
+differ across blocks the bounds are biased, even with no attrition.
+
+
 The analytic variance has four contributions: the variance of the retained
 (trimmed) outcomes, the variance from estimating the trimming threshold, the
 variance from estimating the trimming proportion, and the variance of the
