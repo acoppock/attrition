@@ -1,9 +1,9 @@
 # Print a sensitivity analysis
 
-Reports delta\*, the smallest value of the sensitivity parameter at
-which the confidence interval reaches zero, and names the components of
-the object. Printing the list itself would draw the plot, which is not
-what a glance at the result should do.
+Reports delta\*, the first value of the sensitivity parameter at which
+the confidence interval reaches zero, and names the components of the
+object. Printing the list itself would draw the plot, which is not what
+a glance at the result should do.
 
 ## Usage
 

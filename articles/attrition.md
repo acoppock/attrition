@@ -342,16 +342,16 @@ estimator_ds_sens(Y = Y_polarization_w2,
                   maxY = 6,
                   data = levendusky_replication)
 #>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low 
-#>        -0.09162         0.36516         0.10428         0.09859        -0.26314 
+#>        -0.09162         0.36516         0.09704         0.09490        -0.25124 
 #>       conf.high 
-#>         0.52733
+#>         0.52126
 ```
 
 `sensitivity_ds` sweeps `delta` from 0 to 1 and looks for $`\delta^*`$,
-the smallest value at which the confidence interval starts to include
-zero. A $`\delta^*`$ near zero means the finding rests on assuming away
-nearly all of the missingness; a $`\delta^*`$ near one means it survives
-almost any amount.
+the first value at which the confidence interval includes zero, provided
+it excludes zero at `delta = 0`. A $`\delta^*`$ near zero means the
+finding rests on assuming away nearly all of the missingness; a
+$`\delta^*`$ near one means it survives almost any amount.
 
 ``` r
 
@@ -368,8 +368,8 @@ sens <-
 
 sens
 #> Sensitivity analysis on Y_polarization_w2
-#> delta* = 0.071: the 90% confidence interval first includes zero when
-#>   ignorability is dropped for 7.1% of the follow-up nonrespondents.
+#> delta*: none. The 90% confidence interval already contains zero at delta =
+#>   0, where ignorability is assumed for all follow-up nonrespondents.
 #> Components: sensitivity_plot, sims_df (100 values of delta), delta_star
 sens$sensitivity_plot
 ```
@@ -382,15 +382,21 @@ The plot reads left to right, from ignorability at `delta = 0` to the
 worst case at `delta = 1`. The two lines are the lower and upper bound
 estimates, which coincide at the left edge, where the estimator returns
 a point, and separate as more of the follow-up nonrespondents are left
-unmodeled. The shaded band is the confidence interval around them, and
-$`\delta^*`$ is marked at the point where that band first reaches the
-dashed line at zero.
+unmodeled. The shaded band is the confidence interval around them. When
+there is a $`\delta^*`$, it is marked at the point where that band first
+reaches the dashed line at zero.
 
-At the 10 percent level, $`\delta^*`$ is 0.07. The naive result is
-fragile: allowing ignorability to fail for 7 percent of the follow-up
-nonrespondents is enough to erase it. At the 5 percent level there is no
-$`\delta^*`$ at all, because the interval around the naive estimate
-already includes zero, and `delta_star` is `NA`.
+Here there is no $`\delta^*`$, at the 10 percent level or at the 5
+percent level. The estimate under ignorability is 0.16 with a standard
+error of 0.10, so the interval already includes zero at `delta = 0` and
+`delta_star` is `NA`.
+
+The published paper reports a $`\delta^*`$ of 0.07 at the 10 percent
+level. The variance in its footnote 13 treats the outcomes filled in for
+the ignorable nonrespondents as if they had been observed, which gives a
+standard error of 0.09 at `delta = 0`. The package uses the corrected
+variance. The estimates, and the worst-case bounds at `delta = 1`, are
+the same under both.
 
 ``` r
 
@@ -405,6 +411,44 @@ sensitivity_ds(Y = Y_polarization_w2,
                data = levendusky_replication)$delta_star
 #> [1] NA
 ```
+
+### An example with a $`\delta^*`$
+
+To show what a $`\delta^*`$ looks like, the package includes
+`simulated_double_sampling`, a simulated experiment with the same
+design: 2,000 subjects, an outcome from 0 to 6, and a follow-up attempt
+at 100 initial nonrespondents in each arm. Subjects with lower outcomes
+are less likely to respond to the first attempt.
+
+``` r
+
+sens_simulated <-
+  sensitivity_ds(Y = Y,
+                 Z = Z,
+                 R1 = R1,
+                 Attempt = Attempt,
+                 R2 = R2,
+                 minY = 0,
+                 maxY = 6,
+                 alpha = 0.10,
+                 data = simulated_double_sampling)
+
+sens_simulated
+#> Sensitivity analysis on Y
+#> delta* = 0.636: the 90% confidence interval first includes zero when
+#>   ignorability is dropped for 63.6% of the follow-up nonrespondents.
+#> Components: sensitivity_plot, sims_df (100 values of delta), delta_star
+sens_simulated$sensitivity_plot
+```
+
+![Sensitivity analysis of the simulated data, with delta-star marked
+where the confidence interval first reaches
+zero](attrition_files/figure-html/unnamed-chunk-16-1.png)
+
+The estimate under ignorability is 0.43, and its interval excludes zero.
+The worst-case interval at `delta = 1` includes zero. In between,
+$`\delta^*`$ is 0.64: we can leave the outcomes of more than half of the
+follow-up nonrespondents unmodeled before the interval reaches zero.
 
 ## Trimming bounds
 
@@ -454,10 +498,10 @@ tidy(estimator_trim(Y = Y_polarization_w2,
                     Z = Z,
                     R = R1,
                     data = levendusky_replication))
-#> Warning: Monotonicity is violated in the direction assumed: the control group
-#> responded at the higher rate, so the trimming proportion is negative and every
-#> bound is NA. Setting monotonicity = "treatment_decreases_response" assumes the
-#> direction the response rates do admit.
+#> Warning: The response rates run against the direction assumed: the control
+#> group responded at the higher rate, so the trimming proportion is negative and
+#> every bound is NA. Setting monotonicity = "treatment_decreases_response"
+#> assumes the direction the response rates do admit.
 #> # A tibble: 3 × 10
 #>   term       estimate std.error conf.low conf.high estimate_lower estimate_upper
 #>   <chr>         <dbl>     <dbl>    <dbl>     <dbl>          <dbl>          <dbl>
@@ -777,7 +821,7 @@ ggplot(data = gg_df,
 
 ![Identification regions and confidence intervals for nine estimators,
 grouped by the population each one is
-about.](attrition_files/figure-html/unnamed-chunk-25-1.png)
+about.](attrition_files/figure-html/unnamed-chunk-26-1.png)
 
 Read down the panels rather than across them. Inside a panel the
 estimators are comparable, and the pattern is the one the paper is

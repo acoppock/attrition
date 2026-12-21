@@ -156,13 +156,18 @@ argument, so passing it positionally assigns it to another argument.</p></dd>
   and <code>conf.low</code> and <code>conf.high</code>, the joint Imbens-Manski
   confidence interval. The intermediate quantities used to build them follow,
   and differ between the two paths. All six lead elements are <code>NA</code>, with a
-  warning naming the other direction, when monotonicity is violated in the
-  direction assumed. Pass to
+  warning naming the other direction, when the observed response rates run
+  against the direction assumed. Pass to
   <code><a href="tidy.attrition_trim.html">tidy()</a></code> for a data frame.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The analytic variance has four contributions: the variance of the retained
+    <p>Response rates are pooled over everyone in an arm, so the assignment
+probability, and with double sampling the follow-up probability, must be the
+same for everyone. There is no <code>strata</code> argument: when those probabilities
+differ across blocks the bounds are biased, even with no attrition.</p>
+
+<p>The analytic variance has four contributions: the variance of the retained
 (trimmed) outcomes, the variance from estimating the trimming threshold, the
 variance from estimating the trimming proportion, and the variance of the
 control-group respondent mean. The third of these is often the largest, so

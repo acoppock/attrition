@@ -2,6 +2,45 @@
 
 ## attrition (development version)
 
+- [`estimator_ds_sens()`](https://alexandercoppock.com/attrition/reference/estimator_ds_sens.md)
+  and
+  [`sensitivity_ds()`](https://alexandercoppock.com/attrition/reference/sensitivity_ds.md)
+  report corrected standard errors for `delta` below 1. Footnote 13 of
+  Coppock, Gerber, Green, and Kern (2017), which version 1.0.0
+  implements, uses the variance of the filled-in outcomes, as if the
+  outcomes assigned to ignorable nonrespondents had been observed. The
+  correct variance is that of the estimate, which rests on the follow-up
+  respondents alone. At `delta = 0` the old standard errors were too
+  small, by more the lower the follow-up response rate; in between they
+  could be too small or too large. Estimates are unchanged, and so is
+  everything at `delta = 1`, including
+  [`estimator_ds()`](https://alexandercoppock.com/attrition/reference/estimator_ds.md).
+  For the Levendusky and Malhotra data the standard error at `delta = 0`
+  goes from 0.087 to 0.098, the 90 percent interval now includes zero
+  there, and the delta\* of 0.07 reported in the paper no longer exists.
+
+- New dataset `simulated_double_sampling`, a simulated experiment with
+  the paper’s design whose delta\* is strictly between 0 and 1. The
+  vignette and the
+  [`sensitivity_ds()`](https://alexandercoppock.com/attrition/reference/sensitivity_ds.md)
+  help page use it, since the paper’s application has no delta\* under
+  the corrected variance.
+
+- [`sensitivity_ds()`](https://alexandercoppock.com/attrition/reference/sensitivity_ds.md)
+  reports delta\* only when the interval excludes zero at `delta = 0`,
+  and takes the first value at which it includes zero. It used to take
+  the first change of sign in either limit, which could name a value at
+  which the interval stopped including zero.
+  [`print()`](https://rdrr.io/r/base/print.html) now says why there is
+  no delta\*.
+
+- The help page for
+  [`estimator_trim()`](https://alexandercoppock.com/attrition/reference/estimator_trim.md)
+  says that assignment and follow-up probabilities must be constant
+  within arm. Its message about response rates that run against the
+  assumed direction no longer says monotonicity is violated, since
+  sampling variability alone can produce them.
+
 - [`estimator_trim()`](https://alexandercoppock.com/attrition/reference/estimator_trim.md)
   now trims exactly the share the bounds call for. It kept or dropped
   whole respondents at the cutoff, so the share retained missed its

@@ -135,6 +135,14 @@ argument, so passing it positionally assigns it to another argument.</p></dd>
   quantities as a data frame.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The standard errors correct footnote 13 of Coppock, Gerber, Green, and Kern
+(2017), which treats the outcomes filled in for the ignorable nonrespondents as
+if they had been observed. The mean among follow-up respondents is estimated
+from those respondents only, and the standard errors here reflect that. The two
+versions agree at <code>delta = 1</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Coppock, Alexander, Alan S. Gerber, Donald P. Green, and Holger L. Kern (2017).
 Combining Double Sampling and Bounds to Address Nonignorable Missing Outcomes
@@ -175,9 +183,9 @@ Partially Identified Parameters. <em>Econometrica</em> 72(6):1845-1857.
 <span class="r-in"><span><span class="co"># delta = 0 assumes ignorability among follow-up non-responders</span></span></span>
 <span class="r-in"><span><span class="fu">estimator_ds_sens</span><span class="op">(</span><span class="va">Y</span>, <span class="va">Z</span>, <span class="va">R1</span>, <span class="va">Attempt</span>, <span class="va">R2</span>, minY <span class="op">=</span> <span class="fl">1</span>, maxY <span class="op">=</span> <span class="fl">5</span>, delta <span class="op">=</span> <span class="fl">0</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.28072912      0.28072912      0.07778958      0.07778958      0.12826435 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.28072912      0.28072912      0.08039989      0.08039989      0.12314823 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       conf.high </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.43319388 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.43831001 </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

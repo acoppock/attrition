@@ -93,6 +93,14 @@ The names are those of the `bounds` row of
 [`tidy()`](https://alexandercoppock.com/attrition/reference/tidy.attrition_bounds.md),
 which returns the same quantities as a data frame.
 
+## Details
+
+The standard errors correct footnote 13 of Coppock, Gerber, Green, and
+Kern (2017), which treats the outcomes filled in for the ignorable
+nonrespondents as if they had been observed. The mean among follow-up
+respondents is estimated from those respondents only, and the standard
+errors here reflect that. The two versions agree at `delta = 1`.
+
 ## References
 
 Coppock, Alexander, Alan S. Gerber, Donald P. Green, and Holger L. Kern
@@ -136,7 +144,7 @@ estimator_ds_sens(Y, Z, R1, Attempt, R2, minY = 1, maxY = 5, delta = 1, data = d
 # delta = 0 assumes ignorability among follow-up non-responders
 estimator_ds_sens(Y, Z, R1, Attempt, R2, minY = 1, maxY = 5, delta = 0, data = df)
 #>  estimate_lower  estimate_upper std.error_lower std.error_upper        conf.low 
-#>      0.28072912      0.28072912      0.07778958      0.07778958      0.12826435 
+#>      0.28072912      0.28072912      0.08039989      0.08039989      0.12314823 
 #>       conf.high 
-#>      0.43319388 
+#>      0.43831001 
 ```

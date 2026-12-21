@@ -249,6 +249,8 @@ expects.
 
 - [`levendusky_replication`](https://alexandercoppock.com/attrition/reference/levendusky_replication.md)
   : Perceived polarization under double sampling
+- [`simulated_double_sampling`](https://alexandercoppock.com/attrition/reference/simulated_double_sampling.md)
+  : Simulated double sampling
 
 ## Package overview
 
